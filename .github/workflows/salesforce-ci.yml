@@ -1,0 +1,47 @@
+
+# Workflow display name
+name: Salesforce CI
+
+# Trigger conditions
+on:
+  push:
+    branches:
+      - develop
+      - main
+
+  pull_request:
+    branches:
+      - develop
+      - main
+
+# Tasks to execute
+jobs:
+  check-project:
+    name: Check Salesforce Project
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Download repository code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Install Java 17
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Step 3: Download and extract PMD
+      - name: Install PMD
+        run: |
+          curl -L -o pmd.zip https://github.com/pmd/pmd/releases/download/pmd_releases%2F7.30.0/pmd-dist-7.30.0-bin.zip
+          unzip -q pmd.zip
+
+      # Step 4: Scan Salesforce Apex classes
+      - name: Run PMD Apex Analysis
+        run: |
+          ./pmd-bin-7.30.0/bin/pmd check \
+            -d force-app/main/default/classes \
+            -R pmd/ruleset.xml \
+            --no-progress
